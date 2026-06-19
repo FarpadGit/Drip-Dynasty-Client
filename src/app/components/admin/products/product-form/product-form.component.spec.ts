@@ -20,7 +20,10 @@ describe('ProductFormComponent (Admin facing)', () => {
   let locationSpy: jasmine.SpyObj<Location>;
   let rootElement: HTMLElement;
 
-  async function setMockRouteSlugParameter(param: string | null) {
+  async function setMockRouteSlugParameter(
+    param: string | null,
+    initComponent = true,
+  ) {
     const mockActivatedRoute = getMockActivatedRoute('slug', param);
 
     await TestBed.overrideProvider(ActivatedRoute, {
@@ -30,6 +33,9 @@ describe('ProductFormComponent (Admin facing)', () => {
     fixture = TestBed.createComponent(ProductFormComponent);
     component = fixture.componentInstance;
     rootElement = fixture.debugElement.nativeElement;
+    if (initComponent) {
+      await component.ngOnInit();
+    }
     fixture.detectChanges();
   }
 
@@ -65,14 +71,13 @@ describe('ProductFormComponent (Admin facing)', () => {
   });
 
   it('should create', async () => {
-    await setMockRouteSlugParameter(null);
+    await setMockRouteSlugParameter(null, false);
 
     expect(component).toBeTruthy();
   });
 
   it('should load product data if route parameter is a product slug', async () => {
     await setMockRouteSlugParameter('variantsProductSlug');
-    await component.ngOnInit();
     const {
       name,
       slug,
@@ -155,8 +160,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should display product data in template if route parameter is a product slug', async () => {
     await setMockRouteSlugParameter('variantsProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     const h1InnerText = rootElement.querySelector('h1')!.innerHTML as string;
     const nameInput = rootElement.querySelector('#name') as HTMLInputElement;
     const slugInput = rootElement.querySelector('#slug') as HTMLInputElement;
@@ -287,8 +290,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should display an input for product stock if no variants are present and populate it with appropriate data', async () => {
     await setMockRouteSlugParameter('fullPriceProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     const stockInput = rootElement.querySelector('#stock') as HTMLInputElement;
 
     expect(stockInput.value).toBe(
@@ -298,8 +299,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should not display an input for product stock if variants are present', async () => {
     await setMockRouteSlugParameter('variantsProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     const stockInput = rootElement.querySelector('#stock');
 
     expect(stockInput).toBeNull();
@@ -307,8 +306,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should not display discount related fields if discount is 0', async () => {
     await setMockRouteSlugParameter('fullPriceProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     const discountSwitch = rootElement.querySelector(
       '#discount',
     ) as HTMLElement;
@@ -330,8 +327,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should display discount related fields if discount is > 0', async () => {
     await setMockRouteSlugParameter('discountedProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     const discountSwitch = rootElement.querySelector(
       '#discount',
     ) as HTMLElement;
@@ -360,8 +355,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it("should display no data if route parameter doesn't exist", async () => {
     await setMockRouteSlugParameter(null);
-    await component.ngOnInit();
-    fixture.detectChanges();
     const h1InnerText = rootElement.querySelector('h1')!.innerHTML as string;
 
     expect(h1InnerText.toLowerCase().includes('update')).toBeFalse();
@@ -370,16 +363,12 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should navigate back if route parameter exists but is an invalid product slug', async () => {
     await setMockRouteSlugParameter('BadProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
 
     expect(locationSpy.back).toHaveBeenCalled();
   });
 
   it('should call updateProduct if a valid update form is submitted', async () => {
     await setMockRouteSlugParameter('fullPriceProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
     component.validSubmit = true;
     component.images = [
       { id: '', name: '', shouldDelete: false, image: { src: '' } },
@@ -393,8 +382,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should call addNewProduct if a valid creation form is submitted', async () => {
     await setMockRouteSlugParameter(null);
-    await component.ngOnInit();
-    fixture.detectChanges();
     component.validSubmit = true;
     component.images = [
       { id: '', name: '', shouldDelete: false, image: { src: '' } },
@@ -408,8 +395,6 @@ describe('ProductFormComponent (Admin facing)', () => {
 
   it('should navigate back if canceled', async () => {
     await setMockRouteSlugParameter('fullPriceProductSlug');
-    await component.ngOnInit();
-    fixture.detectChanges();
 
     component.onCancel();
 

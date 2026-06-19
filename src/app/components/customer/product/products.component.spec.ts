@@ -23,7 +23,12 @@ describe('ProductsComponent (Customer facing)', () => {
   beforeEach(async () => {
     productSpy = jasmine.createSpyObj(
       'ProductsService',
-      ['getProducts', 'getProductFilters', 'fetchProducts'],
+      [
+        'getProducts',
+        'getProductFilters',
+        'setProductFilters',
+        'fetchProducts',
+      ],
       {
         paginationInfo: { totalPages: 10 },
       },
@@ -57,21 +62,24 @@ describe('ProductsComponent (Customer facing)', () => {
     component = fixture.componentInstance;
     rootElement = fixture.debugElement.nativeElement;
 
-    fixture.detectChanges();
     await component.fetchProducts(0);
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   it('should read route params for a given category slug', () => {
-    expect(component.activeProducts?.value).toEqual(mockActiveProducts);
+    fixture.detectChanges();
+
+    expect(component.products).toEqual(mockActiveProducts);
     expect(component.category).toBe('test category');
   });
 
   it('should display a section head with the provided category name', () => {
+    fixture.detectChanges();
     const sectionHeadComponent = fixture.debugElement.query(
       (e) => e.name === 'ui-section-head',
     );
@@ -82,6 +90,7 @@ describe('ProductsComponent (Customer facing)', () => {
   });
 
   it('should display the corrent number of product cards', () => {
+    fixture.detectChanges();
     const productCards = fixture.debugElement.queryAll(
       (e) => e.name === 'ui-product-card',
     );
@@ -90,6 +99,7 @@ describe('ProductsComponent (Customer facing)', () => {
   });
 
   it('should a filtering component', () => {
+    fixture.detectChanges();
     const filtersComponent = fixture.debugElement.query(
       (e) => e.name === 'app-filters',
     );
@@ -98,6 +108,7 @@ describe('ProductsComponent (Customer facing)', () => {
   });
 
   it('should a sorting element', () => {
+    fixture.detectChanges();
     const sortingElement = fixture.debugElement.query(
       (e) => e.name === 'select' && e.attributes['id'] === 'sort',
     );
@@ -105,24 +116,39 @@ describe('ProductsComponent (Customer facing)', () => {
     expect(sortingElement).toBeTruthy();
   });
 
-  it('should display a loading element if isLoading is true', () => {
-    component.activeProducts!.isLoading = true;
+  it('should display a loading element if isLoading is true', async () => {
+    productSpy.getProducts.and.returnValue({
+      value: mockActiveProducts,
+      isLoading: true,
+      hasError: false,
+    });
+    await component.fetchProducts(0);
     fixture.detectChanges();
     const loader = fixture.debugElement.query((e) => e.name === 'ui-spinner');
 
     expect(loader).toBeTruthy();
   });
 
-  it('should display an error message if hasError is true', () => {
-    component.activeProducts!.hasError = true;
+  it('should display an error message if hasError is true', async () => {
+    productSpy.getProducts.and.returnValue({
+      value: mockActiveProducts,
+      isLoading: false,
+      hasError: true,
+    });
+    await component.fetchProducts(0);
     fixture.detectChanges();
     const errorMessage = rootElement.querySelector('[data-testid="error-msg"]');
 
     expect(errorMessage).toBeTruthy();
   });
 
-  it('should display a message if no products are active', () => {
-    component.activeProducts!.value = [];
+  it('should display a message if no products are active', async () => {
+    productSpy.getProducts.and.returnValue({
+      value: [],
+      isLoading: false,
+      hasError: false,
+    });
+    await component.fetchProducts(0);
     fixture.detectChanges();
     const message = rootElement.querySelector('[data-testid="empty-msg"]');
 

@@ -41,14 +41,16 @@ describe('ProductCardComponent', () => {
     fixture = TestBed.createComponent(ProductCardComponent);
     component = fixture.componentInstance;
     component.product = mockNewProduct;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   function shouldDisplayProductInfo() {
+    fixture.detectChanges();
     const nameElement = fixture.debugElement.nativeElement.querySelector(
       '[data-testid="name"]',
     ) as HTMLElement;
@@ -116,11 +118,11 @@ describe('ProductCardComponent', () => {
 
   it('should display product info (horizontal)', () => {
     component.variant = 'horizontal';
-    fixture.detectChanges();
     shouldDisplayProductInfo();
   });
 
   it('should diplay a "New" badge if product is younger than 7 days', () => {
+    fixture.detectChanges();
     const badges = getAllBadgeElements();
     const newBadgeExists = badges.some(
       (badge) => badge.textContent?.toLowerCase() === 'new',

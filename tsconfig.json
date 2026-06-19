@@ -13,12 +13,13 @@
     "esModuleInterop": true,
     "sourceMap": true,
     "declaration": false,
+    "isolatedModules": true,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
-    "types": ["jasmine"],
-    "module": "ES2022",
+    "types": ["jasmine", "node"],
+    "module": "preserve",
     "useDefineForClassFields": false
   },
   "exclude": ["cypress", "cypress.config.ts"],
@@ -27,5 +28,13 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
     "strictTemplates": true
-  }
+  },
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
 }

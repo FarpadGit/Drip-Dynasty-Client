@@ -20,12 +20,6 @@ import { featherCheck, featherSlash } from '@ng-icons/feather-icons';
 })
 export class ProductsComponent {
   @ViewChild('table') table!: TableComponent;
-  private products: asyncType<productType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
-
   productTableCells: tableRowType[] = [];
 
   constructor(
@@ -35,22 +29,20 @@ export class ProductsComponent {
     this.productService.fetchProducts('all');
 
     effect(() => {
-      const products = productService.getProducts();
-      this.products.hasError = products.hasError;
-      this.products.isLoading = products.isLoading;
-      this.products.value = products.value ? [...products.value] : [];
-      this.products.value?.sort((a, b) => a.createdSince - b.createdSince);
-
-      this.productTableCells = this.calculateProductTableCells();
+      const products = this.productService.getProducts().value ?? [];
+      const sortedProducts = [...products].sort(
+        (a, b) => a.createdSince - b.createdSince,
+      );
+      this.productTableCells = this.calculateProductTableCells(sortedProducts);
     });
   }
 
   get isLoading() {
-    return this.products.isLoading;
+    return this.productService.getProducts().isLoading;
   }
 
   get hasError() {
-    return this.products.hasError;
+    return this.productService.getProducts().hasError;
   }
 
   get headers() {
@@ -75,9 +67,8 @@ export class ProductsComponent {
     return [icon1, icon2];
   }
 
-  calculateProductTableCells() {
-    if (!this.products.value) return [];
-    return this.products.value.map((product) => {
+  calculateProductTableCells(products: productType[]) {
+    return products.map((product) => {
       return {
         id: product.id,
         cells: [

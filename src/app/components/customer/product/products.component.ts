@@ -1,4 +1,4 @@
-import { Component, effect, OnDestroy } from '@angular/core';
+import { Component, effect, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -25,8 +25,6 @@ import { ButtonDirective } from '../../../directives/UI/button.directive';
   templateUrl: './products.component.html',
 })
 export class ProductsComponent implements OnDestroy {
-  activeProducts: asyncType<productType[]> | null = null;
-
   category: string | null = null;
   page: number = 0;
   pages: number[] = [];
@@ -89,10 +87,6 @@ export class ProductsComponent implements OnDestroy {
 
       await this.fetchProducts(0);
     });
-
-    effect(() => {
-      this.activeProducts = this.productService.getProducts();
-    });
   }
 
   ngOnDestroy(): void {
@@ -112,15 +106,15 @@ export class ProductsComponent implements OnDestroy {
   }
 
   get isLoading() {
-    return this.activeProducts?.isLoading ?? false;
+    return this.productService.getProducts().isLoading ?? false;
   }
 
   get hasError() {
-    return this.activeProducts?.hasError ?? false;
+    return this.productService.getProducts().hasError ?? false;
   }
 
   get products() {
-    return this.activeProducts?.value || [];
+    return this.productService.getProducts().value || [];
   }
 
   get hasPrev() {

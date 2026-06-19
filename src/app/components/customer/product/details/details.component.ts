@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -49,7 +49,7 @@ export class ProductDetailsComponent implements OnInit {
   @Input() slug!: string;
   product!: productType;
   selectedImageIndex: number = 1;
-  isLoading: boolean = true;
+  isLoading = signal(true);
   ispurchaseLoading: boolean = false;
   isHintOpen: boolean = false;
   _variants:
@@ -72,7 +72,7 @@ export class ProductDetailsComponent implements OnInit {
         ...variant,
         selectedIndex: variant.variants.findIndex((v) => v.stock > 0),
       }));
-      this.isLoading = false;
+      this.isLoading.set(false);
     }
   }
 

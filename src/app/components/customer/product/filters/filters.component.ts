@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../../../services/product.service';
 import {
@@ -42,7 +49,7 @@ export class FiltersComponent implements OnInit {
   @Output() onChange = new EventEmitter<void>();
   hasLoaded: boolean = false;
 
-  showFilters: boolean = false;
+  showFilters = signal(false);
   priceFilter = {
     min: 0,
     max: 0,
@@ -64,7 +71,7 @@ export class FiltersComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     await this.fetchSearchTags();
     this.hasLoaded = true;
-    this.showFilters = this.defaultOpen;
+    this.showFilters.set(this.defaultOpen);
   }
 
   async fetchSearchTags() {
@@ -104,7 +111,7 @@ export class FiltersComponent implements OnInit {
 
   toggleFilterSidebar() {
     if (!this.hasLoaded) return;
-    this.showFilters = !this.showFilters;
+    this.showFilters.update((prev) => !prev);
   }
 
   toggleFilter(groupIndex: number, FilterIndex: number) {
@@ -162,13 +169,13 @@ export class FiltersComponent implements OnInit {
   }
 
   get collapseButtonIconName() {
-    if (this.collapse === 'horizontal' && this.showFilters)
+    if (this.collapse === 'horizontal' && this.showFilters())
       return 'featherChevronLeft';
-    if (this.collapse === 'horizontal' && !this.showFilters)
+    if (this.collapse === 'horizontal' && !this.showFilters())
       return 'featherChevronRight';
-    if (this.collapse === 'vertical' && this.showFilters)
+    if (this.collapse === 'vertical' && this.showFilters())
       return 'featherChevronUp';
-    if (this.collapse === 'vertical' && !this.showFilters)
+    if (this.collapse === 'vertical' && !this.showFilters())
       return 'featherChevronDown';
     return '';
   }

@@ -1,40 +1,28 @@
-import { Component, Input } from '@angular/core';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
+import { Component, Input, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'ui-image',
   standalone: true,
-  imports: [],
+  imports: [CommonModule],
   template: `<img
-    class="h-full rounded-md object-contain sm:object-cover"
-    [src]="_src"
+    class="w-full h-full rounded-md object-contain sm:object-cover transition-opacity duration-[var(--delay)]"
+    [src]="_src()"
     alt=""
-    [@fade]="{ value: isImageFading ? 'out' : 'in', params: { delay: delay } }"
+    [ngClass]="isImageFading() ? 'opacity-0' : 'opacity-100'"
+    [ngStyle]="{ '--delay': delay + 'ms' }"
   />`,
-  animations: [
-    trigger('fade', [
-      state('in', style({ opacity: 1 })),
-      state('out', style({ opacity: 0 })),
-      transition('in <=> out', animate(`{{delay}}ms ease-in-out`)),
-    ]),
-  ],
 })
 export class ImageComponent {
-  _src: string = '';
+  _src = signal('');
   @Input() delay: number = 200;
   @Input() set src(value: string) {
-    this.isImageFading = true;
+    this.isImageFading.set(true);
     setTimeout(() => {
-      this._src = value;
-      this.isImageFading = false;
+      this._src.set(value);
+      this.isImageFading.set(false);
     }, this.delay);
   }
 
-  isImageFading: boolean = false;
+  isImageFading = signal(false);
 }

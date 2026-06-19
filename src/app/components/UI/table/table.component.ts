@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { OptionsComponent } from './options/options.component';
 import { NgIconComponent } from '@ng-icons/core';
-import { animate, style, transition, trigger } from '@angular/animations';
 
 export type tableRowType = {
   id: string;
@@ -42,14 +41,6 @@ export type responseObjectType =
   standalone: true,
   imports: [CommonModule, OptionsComponent, NgIconComponent],
   templateUrl: './table.component.html',
-  animations: [
-    trigger('fade-in', [
-      transition(':enter', [
-        style({ opacity: 0 }),
-        animate('500ms', style({ opacity: 1 })),
-      ]),
-    ]),
-  ],
 })
 export class TableComponent {
   @Input() headers: (string | { label: string; width: number } | null)[] = [];
@@ -77,7 +68,7 @@ export class TableComponent {
 
   get headerLabels() {
     return this.headers.map((header) =>
-      header == null || typeof header === 'string' ? header : header.label
+      header == null || typeof header === 'string' ? header : header.label,
     );
   }
 
@@ -117,7 +108,7 @@ export class TableComponent {
   getOptions(id: string) {
     const options = this.data.find((data) => data.id === id)?.options || [];
     return options.map((o) =>
-      typeof o === 'string' ? ({ id: o, label: o } as tableOptionType) : o
+      typeof o === 'string' ? ({ id: o, label: o } as tableOptionType) : o,
     );
   }
 

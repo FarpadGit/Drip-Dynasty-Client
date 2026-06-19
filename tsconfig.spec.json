@@ -2,13 +2,15 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "composite": true,
+    "declaration": true,
     "outDir": "./out-tsc/spec",
-    "types": [
-      "jasmine"
-    ]
+    "types": ["jasmine"]
   },
   "include": [
     "src/**/*.spec.ts",
+    "src/**/*.ts",
+    "src/test/*.ts",
     "src/**/*.d.ts"
   ]
 }

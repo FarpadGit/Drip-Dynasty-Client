@@ -16,7 +16,7 @@
 </div>
 
 <!-- New Arrivals Section -->
- @if(!newestProducts.isLoading && !newestProducts.hasError) {
+ @if(!newestProducts.isLoading() && !newestProducts.hasError()) {
   <ui-section-head side="left">New Arrivals</ui-section-head>
   @if(newestProducts.value !== null) {
     <div class="flex flex-col xl:flex-row justify-center items-center xl:items-end gap-6 xl:gap-4 mb-8 md:overflow-x-auto">
@@ -59,7 +59,7 @@
 </div>
   
 <!-- Best Selling Section -->
- @if(!mostPopularProducts.isLoading && !mostPopularProducts.hasError) {
+ @if(!mostPopularProducts.isLoading() && !mostPopularProducts.hasError()) {
   <ui-section-head side="right">Best selling</ui-section-head>
   @if(mostPopularProducts.value !== null){  
     <div class="flex flex-col xl:flex-row justify-center items-center xl:items-end gap-6 xl:gap-4 mb-8 md:overflow-x-auto">
@@ -105,12 +105,12 @@
 </div>
 
 <ng-template #ErrorOrLoading let-loading="isLoading" let-error="hasError">
-  @if(loading) {
+  @if(loading()) {
     <div class="w-full flex justify-center">
       <ui-spinner/>
     </div>
   }
-  @if(error) {
+  @if(error()) {
     <div class="flex justify-center text-3xl">Our servers are down at the moment, please check back at a later time</div>
   }
 </ng-template>

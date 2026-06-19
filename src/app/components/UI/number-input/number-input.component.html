@@ -6,14 +6,14 @@
             type="text"
             [id]="'numberInput_' + name"
             [name]="'numberInput_' + name"
-            [value]="maskedValue"
+            [value]="maskedValue()"
             (keydown)="onKeyDown($event)"
             (keyup)="onKeyUp($event)"
             (input)="onInput($event)"
             #input
         />
         <div class="absolute flex top-0 left-0 pointer-events-none">
-            <div class="ui-input invisible !inline-block !w-auto !pr-0">{{currentInputValue}}</div>
+            <div class="ui-input invisible !inline-block !w-auto !pr-0">{{maskedValue()}}</div>
             <div class="flex items-center text-sm ml-1 py-2">{{suffix}}</div>
         </div>
     </div>

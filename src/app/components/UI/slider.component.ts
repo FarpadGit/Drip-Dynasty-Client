@@ -17,7 +17,7 @@ import KeenSlider, { KeenSliderInstance } from 'keen-slider';
     class="flex overflow-hidden"
     [ngClass]="{
       'justify-center -translate-x-[calc(var(--slideShift)*15px)]':
-        shouldCenterItems
+        shouldCenterItems,
     }"
     #slider
   >
@@ -102,7 +102,7 @@ export class SliderComponent implements AfterViewChecked, OnDestroy {
         // (minor beauty fix)
         this.sliderElement?.nativeElement.style.setProperty(
           '--slideShift',
-          (s.slides.length - 1).toString()
+          (s.slides.length - 1).toString(),
         );
 
         // change animation duration based on animSpeed - the higher the speed the less time it takes
@@ -116,7 +116,7 @@ export class SliderComponent implements AfterViewChecked, OnDestroy {
         s.moveToIdx(
           s.track.details.rel + Math.sign(this.animSpeed),
           false,
-          this.animation
+          this.animation,
         );
       },
       animationEnded: (s) => {
@@ -129,7 +129,7 @@ export class SliderComponent implements AfterViewChecked, OnDestroy {
         s.moveToIdx(
           s.track.details.rel + Math.sign(this.animSpeed),
           false,
-          this.animation
+          this.animation,
         );
       },
     });

@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { ProductAPIService } from './API/product-api.service';
 
 @Injectable({
@@ -82,8 +82,8 @@ export class ProductService {
     }
   }
 
-  getProducts() {
-    return this.productsSignal();
+  get getProducts() {
+    return computed(() => this.productsSignal());
   }
 
   async getProduct(id: string) {

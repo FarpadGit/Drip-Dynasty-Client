@@ -5,7 +5,6 @@ import {
   tableIconsType,
   tableRowType,
 } from './table.component';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -41,7 +40,6 @@ describe('TableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TableComponent],
-      providers: [provideNoopAnimations()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TableComponent);
@@ -49,19 +47,21 @@ describe('TableComponent', () => {
     component.headers = mockHeaders;
     component.data = mockData;
     component.icons = [];
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   it('should display headers', () => {
+    fixture.detectChanges();
     const headerElements = fixture.debugElement.nativeElement.querySelectorAll(
-      'th'
+      'th',
     ) as NodeList;
     const headerLabels = Array.from(headerElements).map(
-      (header) => header.textContent
+      (header) => header.textContent,
     );
     const mockHeaderLabels = mockHeaders.map((header) => {
       if (typeof header === 'string') return header;
@@ -76,26 +76,27 @@ describe('TableComponent', () => {
     component.data = [];
     fixture.detectChanges();
     const cells = fixture.debugElement.nativeElement.querySelectorAll(
-      'td'
+      'td',
     ) as NodeList;
 
     expect(cells.length).toBe(1);
     expect((cells.item(0) as HTMLTableCellElement).colSpan).toBe(
-      mockHeaders.length
+      mockHeaders.length,
     );
   });
 
   it('should display input data as table cells', () => {
+    fixture.detectChanges();
     const rows = fixture.debugElement.nativeElement.querySelectorAll(
-      'tr'
+      'tr',
     ) as NodeList;
     rows.forEach((row, rowIndex) => {
       const cells = (row as HTMLTableRowElement).querySelectorAll(
-        'td'
+        'td',
       ) as NodeList;
       Array.from(cells).forEach((cell, cellIndex) => {
         expect((cell as HTMLTableCellElement).textContent?.trim()).toBe(
-          mockData[rowIndex - 1].cells[cellIndex]?.toString() || ''
+          mockData[rowIndex - 1].cells[cellIndex]?.toString() || '',
         );
       });
     });
@@ -106,15 +107,15 @@ describe('TableComponent', () => {
     component.icons = mockIcons;
     fixture.detectChanges();
     const rows = fixture.debugElement.nativeElement.querySelectorAll(
-      'tr'
+      'tr',
     ) as NodeList;
     rows.forEach((row, rowIndex) => {
       const cells = (row as HTMLTableRowElement).querySelectorAll(
-        'td'
+        'td',
       ) as NodeList;
       Array.from(cells).forEach((cell, cellIndex) => {
         const svgs = (cell as HTMLTableCellElement).querySelectorAll(
-          'svg'
+          'svg',
         ) as NodeList;
 
         const testedCell = component.data[rowIndex - 1].cells[cellIndex];
@@ -124,7 +125,7 @@ describe('TableComponent', () => {
             const index = parseInt(testedCell.toString().slice(4));
 
             expect((svgs.item(0) as HTMLElement)?.outerHTML).toBe(
-              mockIcons[index].svg
+              mockIcons[index].svg,
             );
           } else expect(svgs.length).toBe(0);
         } else expect(testedCell).toBeUndefined();
@@ -136,7 +137,7 @@ describe('TableComponent', () => {
     component.isLoading = true;
     fixture.detectChanges();
     const spinners = fixture.debugElement.nativeElement.querySelectorAll(
-      '.spinner'
+      '.spinner',
     ) as NodeList;
 
     expect(spinners.length).not.toBe(0);

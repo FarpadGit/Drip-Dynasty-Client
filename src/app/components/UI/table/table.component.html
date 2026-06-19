@@ -33,7 +33,7 @@
                              }
                              @if (isLoading) {
                                  <!-- loading spinner -->
-                                 <span class="transition-opacity duration-500 text-leading" @fade-in
+                                 <span class="transition-opacity duration-500 text-leading" animate.enter="animate-fade-in"
                                      [ngClass]="{'spinner opacity-100': isLoading, 'opacity-0': !isLoading}">
                                  </span>
                              }

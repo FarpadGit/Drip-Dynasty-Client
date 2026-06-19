@@ -19,14 +19,17 @@ describe('DeletableComponent', () => {
     XButton = fixture.debugElement.nativeElement.querySelector(
       '[data-testid="x-button"]',
     );
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   it('should have an "X" button if delete state is false', () => {
+    fixture.detectChanges();
+
     expect(XButton).toBeTruthy();
   });
 

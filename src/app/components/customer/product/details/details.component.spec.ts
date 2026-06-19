@@ -15,7 +15,7 @@ import {
 } from '../../../../../test/mockComponents';
 import { basicComponentTestFor } from '../../../../../test/test-utils';
 
-basicComponentTestFor(ImageComponent, { withAnimations: true });
+basicComponentTestFor(ImageComponent);
 
 describe('DetailsComponent (Customer facing)', () => {
   let component: ProductDetailsComponent;

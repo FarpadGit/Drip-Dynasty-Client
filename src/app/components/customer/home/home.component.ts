@@ -1,4 +1,4 @@
-import { Component, effect, Inject } from '@angular/core';
+import { Component, effect, Inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../../services/product.service';
 import { ProductCardComponent } from '../../UI/product-card/product-card.component';
@@ -34,15 +34,15 @@ import { EnvService } from '../../../services/env.service';
 })
 export class HomeComponent {
   titleGlitchEffect: boolean = true;
-  newestProducts: asyncType<productType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
+  newestProducts = {
+    isLoading: signal(true),
+    hasError: signal(false),
+    value: null as productType[] | null,
   };
-  mostPopularProducts: asyncType<productType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
+  mostPopularProducts = {
+    isLoading: signal(true),
+    hasError: signal(false),
+    value: null as productType[] | null,
   };
   categoryImages = [
     this.process.env['NG_APP_SERVER_URL'] + '/images/collections/all.jpg',
@@ -69,8 +69,16 @@ export class HomeComponent {
     this.mostPopularProductsService.fetchProducts('popular');
 
     effect(() => {
-      this.newestProducts = this.newestProductsService.getProducts();
-      this.mostPopularProducts = this.mostPopularProductsService.getProducts();
+      const newestProducts = this.newestProductsService.getProducts();
+      this.newestProducts.isLoading.set(newestProducts.isLoading);
+      this.newestProducts.hasError.set(newestProducts.hasError);
+      this.newestProducts.value = newestProducts.value;
+    });
+    effect(() => {
+      const mostPopularProducts = this.mostPopularProductsService.getProducts();
+      this.mostPopularProducts.isLoading.set(mostPopularProducts.isLoading);
+      this.mostPopularProducts.hasError.set(mostPopularProducts.hasError);
+      this.mostPopularProducts.value = mostPopularProducts.value;
     });
   }
 }

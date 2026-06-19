@@ -1,4 +1,4 @@
-import { Component, effect, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { OrderService } from '../../../services/order.service';
 import {
   TableComponent,
@@ -16,26 +16,16 @@ import { formatCurrency } from '../../../utils/formatters';
 })
 export class OrdersComponent {
   @ViewChild('table') table!: TableComponent;
-  private orders: asyncType<orderType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
-
   constructor(private orderService: OrderService) {
     this.orderService.fetchOrders();
-
-    effect(() => {
-      this.orders = this.orderService.getOrders();
-    });
   }
 
   get isLoading() {
-    return this.orders.isLoading;
+    return this.orderService.getOrders().isLoading;
   }
 
   get hasError() {
-    return this.orders.hasError;
+    return this.orderService.getOrders().hasError;
   }
 
   get headers() {
@@ -43,7 +33,7 @@ export class OrdersComponent {
   }
 
   get orderTableCells() {
-    return this.orders.value?.map((order) => ({
+    return this.orderService.getOrders().value?.map((order) => ({
       id: order.id,
       cells: [
         order.id,

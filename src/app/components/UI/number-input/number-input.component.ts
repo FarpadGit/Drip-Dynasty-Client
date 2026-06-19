@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { InputDirective } from '../../../directives/UI/input.directive';
@@ -29,34 +29,41 @@ export class NumberInputComponent implements ControlValueAccessor {
   }
 
   numericValue: bigint = 1n;
-  maskedValue: string = '1';
+  maskedValue = signal('1');
 
-  caretOffset: number | null = null;
-  isTextSelected: boolean = false;
+  caretData = {
+    caretOffset: null as number | null,
+    fromPosition: 'end' as 'start' | 'end',
+    isTextSelected: false,
+  };
+  lastInput: string | null = null;
+
   onInputChanged: Function | null = null;
-
-  // This is used for calculating the currency symbol distance.
-  // Unlike maskedValue or input.value, this is always up to date with the actual contents of the input.
-  currentInputValue: string = this.maskedValue;
 
   formatToCurrency(numberText: string) {
     try {
-      const parsedBigInt = BigInt(numberText);
-      this.numericValue = parsedBigInt;
+      this.numericValue = BigInt(numberText);
       if (this.numericValue > this.maxValue)
         this.numericValue = BigInt(this.maxValue);
-      this.maskedValue = this.numericValue
-        .toString()
-        .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    } catch (ignored) {
+      this.maskedValue.set(
+        this.numericValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+      );
+    } catch (_) {
       // the user typed in something non-numeric, just ignore it and don't set
-    } finally {
-      this.currentInputValue = this.maskedValue;
     }
   }
 
-  onInput(e: Event) {
-    this.currentInputValue = (e.target as HTMLInputElement).value;
+  onInput(e: InputEvent) {
+    const input = e.target as HTMLInputElement;
+    let value = input.value.replace(/\D*/g, '');
+    const inputUnchanged = value === this.numericValue.toString();
+
+    if (inputUnchanged && ['Delete', 'Backspace'].includes(this.lastInput!)) {
+      value = this.repeatDelete(input.value, input.selectionStart!);
+    }
+    this.formatToCurrency(value);
+    // this will jump the caret to the end of text as a side effect and will need to be repositioned on keyUp
+    input.value = this.maskedValue();
   }
 
   onKeyUp(e: KeyboardEvent) {
@@ -64,56 +71,73 @@ export class NumberInputComponent implements ControlValueAccessor {
       return;
     }
 
-    const input = e.target as HTMLInputElement;
-    // save caret position
-    const caretPos = input.selectionStart;
-
-    this.formatToCurrency(input.value.replace(/\s/g, ''));
-
-    // this will jump the caret to the end of text as a side effect and will need to be repositioned
-    input.value = this.maskedValue;
-
     // place the caret back where it's expected to be - which depends on the keys pressed...
-    this.setInputCaret(
-      input,
-      e.key === 'Delete' || this.isTextSelected ? 'start' : 'end',
-      caretPos,
-    );
+    this.setInputCaret(e.target as HTMLInputElement);
 
     //callback for reactive forms
     this.onInputChanged?.(this.numericValue);
   }
 
   onKeyDown(e: KeyboardEvent) {
-    const input = e.target as HTMLInputElement;
+    if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      return;
+    }
 
-    if (input.selectionStart !== input.selectionEnd) {
-      // the user selected a substring to overwrite, caret should go to the beginning
-      this.caretOffset = Math.min(input.selectionStart!, input.selectionEnd!);
-      this.isTextSelected = true;
-    } else {
-      this.caretOffset = input.value.length - input.selectionStart!;
+    this.lastInput = e.key;
+
+    // save caret position on keyDown, but not if key is repeatedly held down
+    if (!e.repeat) {
+      const input = e.target as HTMLInputElement;
+      if (input.selectionStart !== input.selectionEnd) {
+        // the user selected a substring to overwrite, caret should go to the beginning
+        this.caretData = {
+          caretOffset: Math.min(input.selectionStart!, input.selectionEnd!),
+          fromPosition: 'start',
+          isTextSelected: true,
+        };
+      } else {
+        this.caretData =
+          e.key === 'Delete'
+            ? {
+                caretOffset: input.selectionStart!,
+                fromPosition: 'start',
+                isTextSelected: false,
+              }
+            : {
+                caretOffset: this.maskedValue().length - input.selectionStart!,
+                fromPosition: 'end',
+                isTextSelected: false,
+              };
+      }
     }
   }
 
-  // When deleting with the Del key the caret position will be calculated from the start, otherwise from the end of the string.
+  // When deleting with the Delete key the caret position will be calculated from the start, otherwise from the end of the string.
   // This is because when deleting with the Backspace key the user expects the trailing characters after the caret to stay and the caret itself stays fixed relative to the end,
   // but when using the Delete key this order is flipped and the caret should stay put relative to the start.
   // Overwriting selections of text also have similar expectations as using the Delete key.
-  setInputCaret(
-    input: HTMLInputElement,
-    positionFrom: 'start' | 'end',
-    caretPosition: number | null = null,
-  ) {
-    if (positionFrom === 'end') {
-      input.setSelectionRange(
-        this.maskedValue.length - this.caretOffset!,
-        this.maskedValue.length - this.caretOffset!,
-      );
+  setInputCaret(input: HTMLInputElement) {
+    let newPos = 0;
+    if (this.caretData.fromPosition === 'end') {
+      newPos = this.maskedValue().length - this.caretData.caretOffset!;
     } else {
-      input.setSelectionRange(caretPosition, caretPosition);
+      newPos = this.caretData.caretOffset!;
     }
-    this.isTextSelected = false;
+    if (this.caretData.isTextSelected) newPos += 1;
+    input.setSelectionRange(newPos, newPos);
+    this.caretData.isTextSelected = false;
+  }
+
+  // if the user 'deletes' a space separator then repeat the action to delete the number before/after it.
+  // acts differently when using Delete key vs Backspace
+  repeatDelete(value: string, caretPos: number): string {
+    if (this.caretData.fromPosition === 'end') {
+      value = value.slice(0, caretPos - 1) + value.slice(caretPos);
+    } else {
+      value = value.slice(0, caretPos) + value.slice(caretPos + 1);
+    }
+
+    return value.replace(' ', '');
   }
 
   // functions for bridging component with reactive forms

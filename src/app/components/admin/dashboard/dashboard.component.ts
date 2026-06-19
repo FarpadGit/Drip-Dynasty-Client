@@ -15,27 +15,14 @@ import { formatCurrency, formatNumber } from '../../../utils/formatters';
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
-  private products: asyncType<productType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
-  private customers: asyncType<customerType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
-  private sales: asyncType<orderType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
-
   totalSales: number = 0;
   avarageSalesValue: number = 0;
   activeProducts: number = 0;
   get inactiveProducts() {
-    return (this.products.value || []).length - this.activeProducts;
+    return (
+      (this.productService.getProducts().value || []).length -
+      this.activeProducts
+    );
   }
 
   isConfirmModalOpen = false;
@@ -58,69 +45,72 @@ export class DashboardComponent {
     this.orderService.fetchOrders();
 
     effect(() => {
-      this.products = this.productService.getProducts();
-      this.countActiveProducts();
+      const products = this.productService.getProducts().value;
+      if (products != null) this.countActiveProducts(products);
     });
     effect(() => {
-      this.customers = this.customerService.getCustomers();
-    });
-    effect(() => {
-      this.sales = this.orderService.getOrders();
-      this.calculateSales();
+      const sales = this.orderService.getOrders().value;
+      const customers = this.customerService.getCustomers().value;
+      if (sales != null) this.calculateSales(sales, customers?.length || 1);
     });
   }
 
-  private calculateSales() {
-    if (!this.sales.value || this.sales.value.length === 0) {
+  private calculateSales(sales: orderType[], customerCount: number) {
+    if (!sales || sales.length === 0) {
       this.totalSales = 0;
       return;
     }
-    this.totalSales = this.sales.value
+    this.totalSales = sales
       .map((s) => s.pricePaid)
       .reduce((sum, s) => (sum += s));
-    this.avarageSalesValue =
-      this.totalSales / (this.customers.value?.length || 1);
+    this.avarageSalesValue = this.totalSales / customerCount;
   }
 
-  private countActiveProducts() {
-    if (!this.products.value || this.products.value.length === 0) {
+  private countActiveProducts(products: productType[]) {
+    if (!products || products.length === 0) {
       this.activeProducts = 0;
       return;
     }
     this.activeProducts = (
-      this.products.value.map((p) => (p.isActive ? 1 : 0)) as number[]
+      products.map((p) => (p.isActive ? 1 : 0)) as number[]
     ).reduce((sum, p) => (sum += p));
   }
 
   get numberOfSales() {
-    if (this.sales.isLoading) return 'fetching';
-    return formatNumber(this.sales.value?.length || 0);
+    const sales = this.orderService.getOrders();
+    if (sales.isLoading) return 'fetching';
+    return formatNumber(sales.value?.length || 0);
   }
 
   get salesAmount() {
-    if (this.sales.isLoading) return 'Retrieving data...';
-    return formatCurrency(this.totalSales || 0);
+    const sales = this.orderService.getOrders();
+    if (sales.isLoading) return 'Retrieving data...';
+    return formatCurrency(this.totalSales);
   }
 
   get averageValuePerCustomer() {
-    if (this.customers.isLoading) return 'fetching';
-    if (!this.customers.value || this.customers.value?.length === 0)
+    const customers = this.customerService.getCustomers();
+    if (customers.isLoading) return 'fetching';
+    if (!customers.value || customers.value?.length === 0)
       return formatCurrency(0);
     return formatCurrency(this.avarageSalesValue);
   }
 
   get customerCount() {
-    if (this.customers.isLoading) return 'Retrieving data...';
-    return formatNumber(this.customers.value?.length || 0);
+    const customers = this.customerService.getCustomers();
+    if (customers.isLoading) return 'Retrieving data...';
+    return formatNumber(customers.value?.length || 0);
   }
 
   get inactiveCount() {
-    if (this.products.isLoading) return 'fetching';
+    const products = this.productService.getProducts();
+    if (products.isLoading) return 'fetching';
     return formatNumber(this.inactiveProducts);
   }
 
   get activeCount() {
-    if (this.products.isLoading) return 'Retrieving data...';
+    const products = this.productService.getProducts();
+    if (products.isLoading) return 'Retrieving data...';
     return formatNumber(this.activeProducts);
   }
 

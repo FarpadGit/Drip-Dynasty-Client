@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { OrderAPIService } from './API/order-api.service';
 
 @Injectable({
@@ -36,8 +36,8 @@ export class OrderService {
     }
   }
 
-  getOrders() {
-    return this.ordersSignal();
+  get getOrders() {
+    return computed(() => this.ordersSignal());
   }
 
   async deleteOrder(id: string) {

@@ -1,4 +1,4 @@
-import { Component, effect, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CustomerService } from '../../../services/customer.service';
 import {
   TableComponent,
@@ -16,26 +16,17 @@ import { formatCurrency } from '../../../utils/formatters';
 })
 export class CustomersComponent {
   @ViewChild('table') table!: TableComponent;
-  private customers: asyncType<customerType[]> = {
-    isLoading: false,
-    hasError: false,
-    value: null,
-  };
 
   constructor(private customerService: CustomerService) {
     this.customerService.fetchCustomers();
-
-    effect(() => {
-      this.customers = this.customerService.getCustomers();
-    });
   }
 
   get isLoading() {
-    return this.customers.isLoading;
+    return this.customerService.getCustomers().isLoading;
   }
 
   get hasError() {
-    return this.customers.hasError;
+    return this.customerService.getCustomers().hasError;
   }
 
   get headers() {
@@ -43,7 +34,7 @@ export class CustomersComponent {
   }
 
   get userTableCells() {
-    return this.customers.value?.map((customer) => ({
+    return this.customerService.getCustomers().value?.map((customer) => ({
       id: customer.id,
       cells: [
         customer.email,

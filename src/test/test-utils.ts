@@ -1,6 +1,6 @@
+import { Location } from '@angular/common';
 import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 
 // extracts numeric value from formatted text like 19699 from "19 699 Ft"
@@ -9,20 +9,18 @@ export function getNumberValueFromText(text: string) {
 }
 
 type optionsType = {
-  withAnimations?: boolean;
   withRouter?: boolean;
 };
 // minimal 'should create' test for a given component
 export function basicComponentTestFor<T>(
   componentClass: Type<T>,
-  options?: optionsType
+  options?: optionsType,
 ) {
   return describe(componentClass.name, () => {
     let component: T;
     let fixture: ComponentFixture<T>;
 
     const providers: any[] = [];
-    if (options?.withAnimations) providers.push(provideNoopAnimations());
     if (options?.withRouter) providers.push(provideRouter([]));
 
     beforeEach(async () => {
@@ -45,7 +43,7 @@ export function basicComponentTestFor<T>(
 // minimal 'should create' test for a given directive and the template the test host should have
 export function basicDirectiveTestFor<T>(
   directiveClass: Type<T>,
-  template: string
+  template: string,
 ) {
   return describe(directiveClass.name, () => {
     @Component({

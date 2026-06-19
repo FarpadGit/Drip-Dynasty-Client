@@ -18,14 +18,16 @@ describe('OptionsComponent', () => {
     component.isOpen = true;
     component.dialogOpen = false;
     component.options.forEach((o) => (o.error = undefined));
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   it('should display button', () => {
+    fixture.detectChanges();
     const button = fixture.debugElement.nativeElement.querySelector(
       'button',
     ) as HTMLButtonElement;
@@ -34,6 +36,7 @@ describe('OptionsComponent', () => {
   });
 
   it('should display options menu labels if open state is true', () => {
+    fixture.detectChanges();
     const labels = fixture.debugElement.nativeElement.querySelectorAll(
       '[data-testid="label"]',
     ) as NodeList;
@@ -54,8 +57,8 @@ describe('OptionsComponent', () => {
   });
 
   it('should display dialog if open state is true and dialogOpen is an option ID', () => {
-    const optionWithDialog = component.options.find((option) => option.dialog);
-    component.dialogOpen = optionWithDialog!.id;
+    const optionWithDialog = component.options.find((option) => option.dialog)!;
+    component.dialogOpen = optionWithDialog.id;
     fixture.detectChanges();
     const dialogElement = fixture.debugElement.nativeElement.querySelector(
       '[data-testid="dialog"]',
@@ -83,6 +86,7 @@ describe('OptionsComponent', () => {
 
       done();
     });
+    fixture.detectChanges();
     const labels = fixture.debugElement.nativeElement.querySelectorAll(
       '[data-testid="label"]',
     ) as NodeList;
@@ -102,6 +106,7 @@ describe('OptionsComponent', () => {
       expect(e).toBeTrue();
       done();
     });
+    fixture.detectChanges();
     const labels = fixture.debugElement.nativeElement.querySelectorAll(
       '[data-testid="label"]',
     ) as NodeList;

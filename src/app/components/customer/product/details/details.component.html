@@ -1,4 +1,4 @@
-@if(!isLoading) {
+@if(!isLoading()) {
     <!-- Product name -->
     <div class="relative w-full overflow-hidden">
         <div class="absolute top-1/2 -translate-y-1/2 left-4 text-2xl sm:text-5xl font-bold text-secondary-dark opacity-50 pointer-events-none h-12 whitespace-nowrap font-AeroFlux">{{product.name}}</div>
@@ -12,7 +12,7 @@
             <div class="absolute left-3 w-11 h-[250px] sm:h-[500px] leading-10 text-2xl text-secondary text-vertical break-all pointer-events-none overflow-hidden font-AeroFlux">{{product.name}}</div>
             <!-- Image -->
             <div class="relative flex justify-center w-3/4 h-[250px] sm:h-[500px] mx-auto">
-                <ui-image class="flex justify-center" [src]="displayedImgSrc"></ui-image>
+                <ui-image class="flex justify-center w-full" [src]="displayedImgSrc"></ui-image>
             </div>
             <!-- Slider & buttons -->
             <div class="flex justify-around w-full">

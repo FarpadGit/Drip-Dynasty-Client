@@ -1,8 +1,8 @@
 <div 
     class="@container flex flex-col gap-4 text-xs sm:text-base transition-[width] duration-500 overflow-hidden"
     [ngClass]="{
-      'w-80': collapse === 'horizontal' && showFilters, 
-      'w-14': collapse === 'horizontal' && !showFilters,
+      'w-80': collapse === 'horizontal' && showFilters(), 
+      'w-14': collapse === 'horizontal' && !showFilters(),
       'pr-4': collapse === 'horizontal'
     }"
     >
@@ -15,8 +15,8 @@
     <div 
       class="hidden [@container(min-width:10rem)]:grid transition-[grid-template-rows] duration-500"
       [ngClass]="{
-        'grid-rows-[1fr]': collapse === 'vertical' && showFilters, 
-        'grid-rows-[0fr]': collapse === 'vertical' && !showFilters,
+        'grid-rows-[1fr]': collapse === 'vertical' && showFilters(), 
+        'grid-rows-[0fr]': collapse === 'vertical' && !showFilters(),
       }">
       <div class="flex flex-col gap-4 overflow-hidden">     
         <ui-styled-button variant="secondary" class="w-full uppercase" (onClick)="clearFilters()" data-testid="clearall">

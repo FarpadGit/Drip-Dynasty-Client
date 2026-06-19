@@ -30,7 +30,7 @@
         <div data-testid="error-msg" class="flex justify-center text-3xl">Our servers are down at the moment, please check back at a later time</div>
       }
       @else {
-        @if(activeProducts?.value?.length === 0) {
+        @if(products.length === 0) {
           <div data-testid="empty-msg" class="col-span-full flex justify-center text-3xl">No items were found matching your criteria, try expanding your search</div>
         }
         @else {
