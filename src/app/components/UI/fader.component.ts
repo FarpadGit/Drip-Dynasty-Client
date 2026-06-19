@@ -22,7 +22,8 @@ import KeenSlider, { KeenSliderInstance } from 'keen-slider';
         [ngStyle]="{ opacity: opacities()[i] || 0 }"
       >
         <img
-          class="absolute w-full xl:w-3/4 h-full {{ objectFit }}"
+          class="absolute w-full xl:w-3/4 h-full"
+          [ngClass]="this.fit === 'cover' ? 'object-cover' : 'object-contain'"
           [src]="imgSrc"
           [alt]="alt"
           app-fallback
@@ -45,11 +46,6 @@ export class FaderComponent implements AfterViewInit, OnDestroy {
   oldIndex: number = 0;
   newIndex: number = 0;
   opacities = signal<number[]>([1]);
-
-  get objectFit() {
-    if (this.fit === 'cover') return 'object-cover';
-    return 'object-contain';
-  }
 
   @ViewChild('slider') sliderElement: ElementRef<HTMLElement> | undefined;
   keenSlider: KeenSliderInstance | null = null;
