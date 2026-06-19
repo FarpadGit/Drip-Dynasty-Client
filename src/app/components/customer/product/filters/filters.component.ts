@@ -97,13 +97,18 @@ export class FiltersComponent implements OnInit {
       groupedLabels[tag.name] = [...new Set([...rest, tag.value])].sort();
     });
 
+    const activeTags = this.productService.getProductFilters()?.tags;
+    const isTagOn = (name: string, value: string) =>
+      activeTags?.some((tag) => tag.name === name && tag.value === value) ||
+      false;
+
     Object.keys(groupedLabels).forEach((groupLabel) => {
       this.groupedSearchFilters.push({
         groupLabel,
         collapsed: false,
-        filters: groupedLabels[groupLabel].map((l) => ({
-          label: l,
-          on: false,
+        filters: groupedLabels[groupLabel].map((label) => ({
+          label,
+          on: isTagOn(groupLabel, label),
         })),
       });
     });
