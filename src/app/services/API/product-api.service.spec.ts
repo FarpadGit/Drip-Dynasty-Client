@@ -152,14 +152,17 @@ describe('ProductAPIService', () => {
   });
 
   it('should make a call to add new product', async () => {
-    const mockNewProduct = {
+    const mockNewProduct: Omit<
+      productType,
+      'id' | 'isActive' | 'createdSince'
+    > = {
       name: 'New Product',
       slug: 'new-product',
       description: 'description',
       discount: 0,
       imagePaths: [],
       price: 100,
-      stock: 10,
+      defaultStock: 10,
     };
 
     const response = await service.addNewProduct(mockNewProduct, []);

@@ -12,9 +12,11 @@ describe('FiltersComponent', () => {
   beforeEach(async () => {
     productSpy = jasmine.createSpyObj('ProductService', [
       'getAllSearchTags',
+      'getProductFilters',
       'setProductFilters',
     ]);
 
+    productSpy.getProductFilters.and.returnValue({ tags: [] });
     productSpy.getAllSearchTags.and.resolveTo(mockSearchTags);
 
     await TestBed.configureTestingModule({

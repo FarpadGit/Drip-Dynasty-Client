@@ -32,14 +32,14 @@
                 <button class="ui-button p-4" variant="secondary" type="button" (click)="onCancel()">
                     Cancel
                 </button>
-                <button class="ui-button relative !inline-block p-4 w-[60px]" type="submit" [disabled]="!loginForm.valid || isLoading">
-                    <span [ngClass]="{'spinner': isLoading}"></span>
-                    {{isLoading ? '' : 'OK'}}
+                <button class="ui-button relative !inline-block p-4 w-[60px]" type="submit" [disabled]="!loginForm.valid || isLoading()">
+                    <span [ngClass]="{'spinner': isLoading()}"></span>
+                    {{isLoading() ? '' : 'OK'}}
                 </button>
             </div>
         </form>
     </div>
-    @if(hasError) {
+    @if(hasError()) {
         <div class="flex items-center justify-center w-full text-destructive">Unfortunately an error has occured on the server</div>
     }
 </div>

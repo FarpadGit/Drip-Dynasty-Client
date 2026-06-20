@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormControl,
@@ -29,8 +29,8 @@ export class LoginComponent {
     password: new FormControl('', Validators.required),
   });
 
-  isLoading: boolean = false;
-  hasError: boolean = false;
+  isLoading = signal(false);
+  hasError = signal(false);
 
   constructor(private authService: AuthService) {}
 
@@ -42,14 +42,14 @@ export class LoginComponent {
     const username = this.loginForm.value.username;
     const password = this.loginForm.value.password;
     if (username && password) {
-      this.isLoading = true;
+      this.isLoading.set(true);
       const success = await this.authService.login(username, password);
 
       if (success) {
         this.authService.RedirectAfterLogin();
       } else {
-        this.hasError = true;
-        this.isLoading = false;
+        this.hasError.set(true);
+        this.isLoading.set(false);
       }
     }
   }

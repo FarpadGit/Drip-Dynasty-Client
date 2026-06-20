@@ -38,7 +38,7 @@ describe('LoginComponent', () => {
 
   it('should redirect back to home page on cancel', () => {
     const cancelButton = fixture.debugElement.nativeElement.querySelector(
-      'button[type=button]'
+      'button[type=button]',
     ) as HTMLButtonElement;
     cancelButton.click();
     fixture.detectChanges();
@@ -64,7 +64,7 @@ describe('LoginComponent', () => {
     await component.login();
 
     expect(authSpy.RedirectAfterLogin).not.toHaveBeenCalled();
-    expect(component.hasError).toBeTrue();
-    expect(component.isLoading).toBeFalse();
+    expect(component.hasError()).toBeTrue();
+    expect(component.isLoading()).toBeFalse();
   });
 });
