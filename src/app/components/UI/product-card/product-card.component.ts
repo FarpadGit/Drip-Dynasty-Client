@@ -85,7 +85,12 @@ export class ProductCardComponent {
   }
 
   get imagePaths() {
-    return this.product.imagePaths.slice(0, 2);
+    if (this.variant === 'horizontal')
+      return this.product.imagePaths.slice(0, 2);
+    let queryParams = '';
+    if (this.variant === 'default') queryParams = '?h=280';
+    if (this.variant === 'small') queryParams = '?h=200';
+    return this.product.imageThumbnails.slice(0, 2).map((p) => p + queryParams);
   }
 
   isNew() {

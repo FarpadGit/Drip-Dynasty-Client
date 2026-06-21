@@ -161,6 +161,7 @@ describe('ProductAPIService', () => {
       description: 'description',
       discount: 0,
       imagePaths: [],
+      imageThumbnails: [],
       price: 100,
       defaultStock: 10,
     };

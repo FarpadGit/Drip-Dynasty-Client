@@ -110,7 +110,8 @@ describe('ProductCardComponent', () => {
     }
 
     expect(
-      imageElement.src.includes(component.product.imagePaths[0]),
+      imageElement.src.includes(component.product.imagePaths[0]) ||
+        imageElement.src.includes(component.product.imageThumbnails[0]),
     ).toBeTrue();
   }
 

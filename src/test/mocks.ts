@@ -14,6 +14,7 @@ export const mockProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img1.jpg'],
+    imageThumbnails: ['img1-thumb.jpg'],
   },
   {
     id: 'product2ID',
@@ -27,6 +28,7 @@ export const mockProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img2.jpg'],
+    imageThumbnails: ['img2-thumb.jpg'],
   },
   {
     id: 'product3ID',
@@ -40,6 +42,7 @@ export const mockProducts: productType[] = [
     createdSince: 10 * 24 * 60 * 60 * 1000,
     discount: 10,
     imagePaths: ['img3.jpg'],
+    imageThumbnails: ['img3-thumb.jpg'],
   },
   {
     id: 'product4ID',
@@ -53,6 +56,7 @@ export const mockProducts: productType[] = [
     createdSince: 1 * 24 * 60 * 60 * 1000,
     discount: 0,
     imagePaths: ['img4.jpg'],
+    imageThumbnails: ['img4-thumb.jpg'],
   },
   {
     id: 'product5ID',
@@ -66,6 +70,7 @@ export const mockProducts: productType[] = [
     createdSince: 0,
     discount: 100,
     imagePaths: ['img5.jpg'],
+    imageThumbnails: ['img5-thumb.jpg'],
   },
 ];
 
@@ -97,6 +102,7 @@ export const mockNewestProducts: productType[] = [
     createdSince: 1000,
     discount: 0,
     imagePaths: ['img1.jpg'],
+    imageThumbnails: ['img1-thumb.jpg'],
   },
   {
     id: 'newProduct2ID',
@@ -109,6 +115,7 @@ export const mockNewestProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img2.jpg'],
+    imageThumbnails: ['img2-thumb.jpg'],
   },
   {
     id: 'newProduct3ID',
@@ -121,6 +128,7 @@ export const mockNewestProducts: productType[] = [
     createdSince: 100,
     discount: 10,
     imagePaths: ['img3.jpg'],
+    imageThumbnails: ['img3-thumb.jpg'],
   },
   {
     id: 'newProduct4ID',
@@ -133,6 +141,7 @@ export const mockNewestProducts: productType[] = [
     createdSince: 1,
     discount: 0,
     imagePaths: ['img4.jpg'],
+    imageThumbnails: ['img4-thumb.jpg'],
   },
   {
     id: 'newProduct5ID',
@@ -145,6 +154,7 @@ export const mockNewestProducts: productType[] = [
     createdSince: 10,
     discount: 100,
     imagePaths: ['img5.jpg'],
+    imageThumbnails: ['img5-thumb.jpg'],
   },
 ];
 
@@ -160,6 +170,7 @@ export const mockPopularProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img1.jpg'],
+    imageThumbnails: ['img1-thumb.jpg'],
   },
   {
     id: 'popularProduct2ID',
@@ -172,6 +183,7 @@ export const mockPopularProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img2.jpg'],
+    imageThumbnails: ['img2-thumb.jpg'],
   },
   {
     id: 'popularProduct3ID',
@@ -184,6 +196,7 @@ export const mockPopularProducts: productType[] = [
     createdSince: 0,
     discount: 10,
     imagePaths: ['img3.jpg'],
+    imageThumbnails: ['img3-thumb.jpg'],
   },
   {
     id: 'popularProduct4ID',
@@ -196,6 +209,7 @@ export const mockPopularProducts: productType[] = [
     createdSince: 0,
     discount: 0,
     imagePaths: ['img4.jpg'],
+    imageThumbnails: ['img4-thumb.jpg'],
   },
   {
     id: 'popularProduct5ID',
@@ -208,6 +222,7 @@ export const mockPopularProducts: productType[] = [
     createdSince: 0,
     discount: 100,
     imagePaths: ['img5.jpg'],
+    imageThumbnails: ['img5-thumb.jpg'],
   },
 ];
 
@@ -248,6 +263,7 @@ export const mockProductWithVariantsAndTags: productType = {
   createdSince: 0,
   discount: 100,
   imagePaths: ['img5.jpg'],
+  imageThumbnails: ['img5-thumb.jpg'],
 };
 
 export const mockSearchTags = {

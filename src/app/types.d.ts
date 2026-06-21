@@ -23,6 +23,7 @@ type productType = {
   defaultStock?: number;
   isActive: boolean;
   imagePaths: string[];
+  imageThumbnails: string[];
   createdSince: number;
   orders?: string[];
 };

@@ -378,6 +378,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
           ? undefined
           : productFieldValues.defaultStock,
       imagePaths: [],
+      imageThumbnails: [],
     } as Omit<productType, 'id' | 'isActive' | 'createdSince'>;
 
     let newImageFiles: File[] = [];
