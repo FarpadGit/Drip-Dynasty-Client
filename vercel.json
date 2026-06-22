@@ -8,7 +8,7 @@
     }
   ],
   "functions": {
-    "vercel/index.ts": {
+    "vercel/index.js": {
       "includeFiles": "dist/app/**"
     }
   }
