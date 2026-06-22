@@ -2,11 +2,13 @@ import {
   AfterViewChecked,
   Component,
   ElementRef,
+  Inject,
   Input,
   OnDestroy,
+  PLATFORM_ID,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import KeenSlider, { KeenSliderInstance } from 'keen-slider';
 
 @Component({
@@ -69,7 +71,14 @@ export class SliderComponent implements AfterViewChecked, OnDestroy {
   // default easeless animation style if animSpeed == 1
   animation = { duration: 5000, easing: (t: number) => t };
 
+  isServer = false;
+
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isServer = isPlatformServer(platformId);
+  }
+
   ngAfterViewChecked(): void {
+    if (this.isServer) return;
     if (this.keenSlider || !this.sliderElement) return;
 
     const defaultAnimDuration = this.animSpeed === 0 ? 0 : 5000;
@@ -136,6 +145,7 @@ export class SliderComponent implements AfterViewChecked, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.isServer) return;
     if (this.keenSlider) this.keenSlider.destroy();
   }
 }

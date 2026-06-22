@@ -1,5 +1,5 @@
-import { Component, effect, OnDestroy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Inject, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ProductService } from '../../../services/product.service';
@@ -75,12 +75,15 @@ export class ProductsComponent implements OnDestroy {
   activeSort = this.sortingOptions.find((o) => o.default)?.sort;
 
   routeParamSub: Subscription | null;
+  isServer = false;
 
   constructor(
     private productService: ProductService,
     private route: ActivatedRoute,
     private pluralize: NgPluralizeService,
+    @Inject(PLATFORM_ID) platformId: Object,
   ) {
+    this.isServer = isPlatformServer(platformId);
     this.routeParamSub = this.route.paramMap.subscribe(async (params) => {
       this.category = params.get('category');
       this.productService.setProductFilters({ category: this.category ?? '' });
@@ -126,6 +129,7 @@ export class ProductsComponent implements OnDestroy {
   }
 
   get isMobile() {
+    if (this.isServer) return false;
     return window.screen.width <= 768;
   }
 

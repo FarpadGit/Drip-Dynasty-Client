@@ -2,12 +2,14 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  Inject,
   Input,
   OnDestroy,
+  PLATFORM_ID,
   signal,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
 import KeenSlider, { KeenSliderInstance } from 'keen-slider';
 
@@ -50,7 +52,14 @@ export class FaderComponent implements AfterViewInit, OnDestroy {
   @ViewChild('slider') sliderElement: ElementRef<HTMLElement> | undefined;
   keenSlider: KeenSliderInstance | null = null;
 
+  isServer = false;
+
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isServer = isPlatformServer(platformId);
+  }
+
   ngAfterViewInit(): void {
+    if (this.isServer) return;
     if (!this.keenSlider && this.sliderElement)
       this.keenSlider = new KeenSlider(this.sliderElement.nativeElement, {
         slides: 2,
@@ -79,6 +88,7 @@ export class FaderComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.isServer) return;
     if (this.keenSlider) this.keenSlider.destroy();
   }
 }

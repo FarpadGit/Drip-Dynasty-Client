@@ -1,4 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { FiltersComponent } from './filters.component';
 import { ProductService } from '../../../../services/product.service';
 import { mockSearchTags } from '../../../../../test/mocks';
@@ -28,6 +32,10 @@ describe('FiltersComponent', () => {
     component = fixture.componentInstance;
     rootElement = fixture.debugElement.nativeElement;
     await component.ngOnInit();
+    const deferBlocks = await fixture.getDeferBlocks();
+    for (let i = 0; i < deferBlocks.length; i++) {
+      await deferBlocks[i].render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
   });
 

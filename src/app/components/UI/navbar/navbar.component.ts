@@ -2,11 +2,13 @@ import {
   AfterContentInit,
   Component,
   ContentChildren,
+  Inject,
   Input,
   OnDestroy,
+  PLATFORM_ID,
   QueryList,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NavlinkComponent } from './navlink.component';
@@ -124,9 +126,14 @@ export class NavbarComponent implements AfterContentInit, OnDestroy {
     | undefined;
   mobileMenuOpen: boolean = false;
   subs: Subscription[] = [];
+  isServer = false;
 
-  constructor(private router: Router) {
+  constructor(
+    private router: Router,
+    @Inject(PLATFORM_ID) platformId: Object,
+  ) {
     this.variant = 'drip';
+    this.isServer = isPlatformServer(platformId);
   }
 
   ngAfterContentInit(): void {
@@ -154,6 +161,7 @@ export class NavbarComponent implements AfterContentInit, OnDestroy {
   }
 
   get isMobile() {
+    if (this.isServer) return false;
     return window.screen.width <= 640;
   }
 }

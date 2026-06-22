@@ -25,12 +25,14 @@
 
         <div>
           <p class="uppercase">Price</p>
-          <ngx-slider 
-            [(value)]="priceFilter.min" 
-            [(highValue)]="priceFilter.max" 
-            [options]="priceSliderOptions" 
-            (userChangeEnd)="handlePriceFilterChange()">
-          </ngx-slider>
+          @defer{
+            <ngx-slider 
+              [(value)]="priceFilter.min" 
+              [(highValue)]="priceFilter.max" 
+              [options]="priceSliderOptions" 
+              (userChangeEnd)="handlePriceFilterChange()">
+            </ngx-slider>
+          }
         </div>
     
         <div class="pt-4">
