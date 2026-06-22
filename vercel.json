@@ -4,11 +4,11 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/vercel"
+      "destination": "/api"
     }
   ],
   "functions": {
-    "vercel/index.js": {
+    "api/index.js": {
       "includeFiles": "dist/app/**"
     }
   }
