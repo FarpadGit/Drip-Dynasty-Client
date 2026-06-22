@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "public": true,
+  "name": "app",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/vercel"
+    }
+  ],
+  "functions": {
+    "vercel/index.ts": {
+      "includeFiles": "dist/app/**"
+    }
+  }
+}
