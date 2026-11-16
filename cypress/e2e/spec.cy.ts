@@ -13,7 +13,7 @@ describe('Buying a product with Paypal', () => {
     cy.intercept('GET', /products\/newest/g, {
       fixture: 'mockProducts.json',
     });
-    cy.intercept('GET', /products\/mostPopular/g, {
+    cy.intercept('GET', /products\/most-popular/g, {
       fixture: 'mockProducts.json',
     });
 
@@ -23,13 +23,20 @@ describe('Buying a product with Paypal', () => {
 
   it('clicks on a product on Home page, then fills out Paypal form to purchase it', () => {
     cy.intercept('POST', /sandbox.paypal.com/g);
-    cy.intercept('GET', /products\/product1ID/g, mockProducts[0]);
-    cy.intercept('POST', /paypal\/create-order/g, async (req) => {
-      const productName = mockProducts[0].name;
-      const productPrice = mockProducts[0].price.toString();
-      const response = await createOrder(productName, productPrice);
-      req.reply(response);
-    });
+    cy.intercept('GET', /products\/by-slug\/product-1-slug/g, mockProducts[0]);
+    cy.env(['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET']).then(
+      ({ PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET }) => {
+        cy.intercept('POST', /paypal\/create-order/g, async (req) => {
+          const productName = mockProducts[0].name;
+          const productPrice = mockProducts[0].price.toString();
+          const response = await createOrder(productName, productPrice, {
+            clientID: PAYPAL_CLIENT_ID,
+            clientSecret: PAYPAL_CLIENT_SECRET,
+          });
+          req.reply(response);
+        });
+      },
+    );
     cy.intercept('POST', /paypal\/purchase\//g, 'fake_new_order_ID');
 
     cy.get('ui-product-card').find('button').first().click();
@@ -82,18 +89,23 @@ describe('Buying a product with Paypal', () => {
       else req.reply({ statusCode: 400 });
     });
     cy.intercept('POST', /auth\/login/g, 'fake_bearer_token');
-    cy.intercept('GET', /orders/g, []);
-    cy.intercept('GET', /customers/g, []);
 
     cy.visit('/admin');
 
     cy.get('button[type="submit"]').should('be.disabled');
-    cy.get('input#username').type(Cypress.env('DASHBOARD_USERNAME'));
-    cy.get('input#password').type(Cypress.env('DASHBOARD_PASSWORD'));
+    cy.env(['DASHBOARD_USERNAME']).then(({ DASHBOARD_USERNAME }) => {
+      cy.get('input#username').type(DASHBOARD_USERNAME);
+    });
+    cy.env(['DASHBOARD_PASSWORD']).then(({ DASHBOARD_PASSWORD }) => {
+      cy.get('input#password').type(DASHBOARD_PASSWORD);
+    });
     cy.get('button[type="submit"]').should('not.be.disabled');
     cy.then(() => (authenticated = true));
     cy.get('button[type="submit"]').click();
     cy.url().should('match', /\/admin/);
+
+    cy.intercept('GET', /customers/g, []);
+    cy.intercept('GET', /orders/g, []);
 
     cy.get('ui-navlink[href="/admin/products"]').click();
     cy.url().should('match', /\/admin\/products/);
@@ -105,7 +117,7 @@ describe('Buying a product with Paypal', () => {
     cy.url().should('match', /\/admin\/orders/);
 
     cy.get('nav').contains('Log out').click();
-    cy.url().should('eq', Cypress.config().baseUrl + '/');
+    cy.url().should('eq', Cypress.config().baseUrl);
   });
 
   it('fails to log in to admin dashboard', () => {
@@ -115,8 +127,12 @@ describe('Buying a product with Paypal', () => {
     cy.visit('/admin');
 
     cy.get('button[type="submit"]').should('be.disabled');
-    cy.get('input#username').type(Cypress.env('DASHBOARD_USERNAME'));
-    cy.get('input#password').type(Cypress.env('DASHBOARD_PASSWORD'));
+    cy.env(['DASHBOARD_USERNAME']).then(({ DASHBOARD_USERNAME }) => {
+      cy.get('input#username').type(DASHBOARD_USERNAME);
+    });
+    cy.env(['DASHBOARD_PASSWORD']).then(({ DASHBOARD_PASSWORD }) => {
+      cy.get('input#password').type(DASHBOARD_PASSWORD);
+    });
     cy.get('button[type="submit"]').should('not.be.disabled');
     cy.get('button[type="submit"]').click();
     cy.url().should('match', /\/login/);

@@ -2,12 +2,9 @@
 // otherwise clicking on the button will throw an error event as it sends the request ID to its servers for comparison.
 // This code is similar to what the Drip server side services do when initiating payment request. The transaction however will never go through to PayPal (only the request).
 
-export function getBearer() {
+export function getBearer(clientID: string, clientSecret: string) {
   try {
-    const auth =
-      Cypress.env('PAYPAL_CLIENT_ID') +
-      ':' +
-      Cypress.env('PAYPAL_CLIENT_SECRET');
+    const auth = clientID + ':' + clientSecret;
     const authHeaderValue = 'Basic ' + btoa(auth);
 
     const response = fetch('https://api-m.sandbox.paypal.com/v1/oauth2/token', {
@@ -26,9 +23,16 @@ export function getBearer() {
   }
 }
 
-export async function createOrder(refId: string, price: string) {
+export async function createOrder(
+  refId: string,
+  price: string,
+  credentials: { clientID: string; clientSecret: string },
+) {
   try {
-    const bearer = await getBearer();
+    const bearer = await getBearer(
+      credentials.clientID,
+      credentials.clientSecret,
+    );
     const response = fetch(
       'https://api-m.sandbox.paypal.com/v2/checkout/orders',
       {
@@ -49,7 +53,7 @@ export async function createOrder(refId: string, price: string) {
           ['Content-Type', 'application/json'],
           ['Authorization', 'Bearer ' + bearer],
         ],
-      }
+      },
     );
 
     return response.then((res) => res.json()).then((res) => res.id);

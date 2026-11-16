@@ -46,12 +46,13 @@ declare namespace Cypress {
     getPaypalButtons(selector: any): ReturnType<typeof getPaypalButtons>;
     getInnerIframe(
       selector: any,
-      levels?: number[]
+      levels?: number[],
     ): ReturnType<typeof getPaypalButtons> | ReturnType<typeof getInnerIframe>;
   }
 }
 
 // Paypal buttons are IFrames which are challenging for cypress to access
+// (this workaround doesn't work in firefox, chromium only with webSecurity: false)
 const getPaypalButtons = (selector: any) => {
   return cy
     .get(selector)
@@ -67,7 +68,7 @@ const getPaypalButtons = (selector: any) => {
 // this command should recursively get any nested levels of IFrames
 const getInnerIframe = (
   iframe: ReturnType<typeof getPaypalButtons>,
-  levels: number[]
+  levels: number[],
 ) => {
   const innerFrame = (
     iframe.find('iframe').eq(levels[0] - 1) as Cypress.Chainable<
